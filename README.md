@@ -4,7 +4,7 @@ Einfacher Kalorien-Tracker fürs iPhone (Web-App, auf den Home-Bildschirm instal
 
 - Tagesziele für kcal, Protein, Kohlenhydrate, Fett
 - Mahlzeit per Foto, Foto + Text oder nur Text erfassen
-- Claude (Opus 5.5) schätzt kcal und Makros und trägt sie automatisch ein
+- KI (OpenAI oder Claude) schätzt kcal und Makros und trägt sie automatisch ein
 - Einträge antippen zum Korrigieren oder Löschen, mit ‹ › durch frühere Tage blättern
 
 ## Aufbau
@@ -18,7 +18,7 @@ Einfacher Kalorien-Tracker fürs iPhone (Web-App, auf den Home-Bildschirm instal
 1. Code in ein GitHub-Repo legen.
 2. Auf vercel.com mit GitHub anmelden → „Add New Project“ → Repo auswählen → Deploy.
 3. Unter Settings → Environment Variables eintragen:
-   - `ANTHROPIC_API_KEY` – API-Key von console.anthropic.com
+   - `OPENAI_API_KEY` – API-Key von platform.openai.com (oder stattdessen `ANTHROPIC_API_KEY` von console.anthropic.com)
    - `APP_PASSWORD` – ein selbst gewählter Zugangscode (schützt den Key vor Fremden)
 4. Neu deployen. Die App läuft dann unter `https://<name>.vercel.app`.
 
@@ -31,7 +31,7 @@ Adresse in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Beim ersten 
 ```
 npm install
 MOCK_AI=1 npm run dev            # ohne KI, mit Testwerten
-ANTHROPIC_API_KEY=... npm run dev  # mit echter KI
+OPENAI_API_KEY=... npm run dev     # mit echter KI
 ```
 
-Optional: `CLAUDE_MODEL=claude-sonnet-5-5` für ein günstigeres Modell.
+Optional: `OPENAI_MODEL` (Standard `gpt-5-mini`) bzw. `CLAUDE_MODEL` (Standard `claude-opus-5-5`) um ein anderes Modell zu wählen. Ist `OPENAI_API_KEY` gesetzt, wird OpenAI verwendet.
