@@ -20,7 +20,10 @@ Einfacher Kalorien-Tracker fürs iPhone (Web-App, auf den Home-Bildschirm instal
 3. Unter Settings → Environment Variables eintragen:
    - `OPENAI_API_KEY` – API-Key von platform.openai.com (oder stattdessen `ANTHROPIC_API_KEY` von console.anthropic.com)
    - `APP_PASSWORD` – ein selbst gewählter Zugangscode (schützt den Key vor Fremden)
-4. Neu deployen. Die App läuft dann unter `https://<name>.vercel.app`.
+   - optional `APP_USERS` – eigene Codes für weitere Personen, z. B. `Anna=sonne42, Max=berg77`
+   - optional `ADMIN_CODE` – Code für die Nutzungsübersicht unter `/api/stats?code=<ADMIN_CODE>`
+4. Optional für die Nutzungsübersicht: unter Storage bzw. Marketplace „Upstash for Redis“ (Free) hinzufügen und mit dem Projekt verbinden. Die nötigen Variablen setzt Vercel dann selbst.
+5. Neu deployen. Die App läuft dann unter `https://<name>.vercel.app`.
 
 ## Am iPhone installieren
 

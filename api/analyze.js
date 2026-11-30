@@ -1,6 +1,8 @@
 // Vercel Serverless Function: POST /api/analyze
 // Body: { text?: string, image?: { data: base64, mediaType: "image/jpeg" } }
 import { analyzeMeal } from "../lib/analyze.js";
+import { userForCode } from "../lib/users.js";
+import { countUsage } from "../lib/usage.js";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
@@ -10,9 +12,9 @@ export default async function handler(req, res) {
     return;
   }
 
-  // Einfacher Zugangsschutz, damit niemand Fremdes den API-Key verbraucht.
-  const password = process.env.APP_PASSWORD;
-  if (password && req.headers["x-app-key"] !== password) {
+  // Zugangsschutz: jede Person hat einen eigenen Code (siehe lib/users.js).
+  const user = userForCode(req.headers["x-app-key"]);
+  if (!user) {
     res.status(401).json({ error: "Falscher Zugangscode. Bitte in den Einstellungen eintragen." });
     return;
   }
@@ -34,6 +36,7 @@ export default async function handler(req, res) {
 
   try {
     const estimate = await analyzeMeal({ image, text });
+    await countUsage(user);
     res.status(200).json(estimate);
   } catch (err) {
     console.error(err);

@@ -1,9 +1,10 @@
 // Lokaler Entwicklungsserver: liefert public/ aus und leitet /api/analyze an die Funktion weiter.
-// Start: ANTHROPIC_API_KEY=... node scripts/dev-server.js   (oder MOCK_AI=1 node scripts/dev-server.js zum Testen ohne KI)
+// Start: OPENAI_API_KEY=... node scripts/dev-server.js   (oder MOCK_AI=1 node scripts/dev-server.js zum Testen ohne KI)
 import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
 import handler from "../api/analyze.js";
+import statsHandler from "../api/stats.js";
 
 const PORT = process.env.PORT || 3000;
 const ROOT = path.join(import.meta.dirname, "..", "public");
@@ -22,6 +23,7 @@ http.createServer(async (req, res) => {
     res.json = (obj) => { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(obj)); };
     return handler(req, res);
   }
+  if (url.pathname === "/api/stats") return statsHandler(req, res);
   const file = path.join(ROOT, path.normalize(url.pathname === "/" ? "/index.html" : url.pathname));
   if (!file.startsWith(ROOT)) { res.statusCode = 403; return res.end(); }
   try {
