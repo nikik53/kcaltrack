@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kcaltrack">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <title>Kcaltrack</title>
+</head>
+<body>
+  <header class="top">
+    <button class="icon-btn" id="prevDay" aria-label="Vorheriger Tag">‹</button>
+    <h1 id="dayLabel">Heute</h1>
+    <button class="icon-btn" id="nextDay" aria-label="Nächster Tag">›</button>
+    <button class="icon-btn settings" id="openSettings" aria-label="Einstellungen">⚙︎</button>
+  </header>
+
+  <main>
+    <section class="card summary">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 120 120" class="ring">
+          <circle cx="60" cy="60" r="52" class="ring-bg"/>
+          <circle cx="60" cy="60" r="52" class="ring-fg" id="kcalRing"/>
+        </svg>
+        <div class="ring-text">
+          <div class="big" id="kcalLeft">0</div>
+          <div class="small" id="kcalLeftLabel">kcal übrig</div>
+        </div>
+      </div>
+      <div class="kcal-line"><span id="kcalEaten">0</span> von <span id="kcalGoal">0</span> kcal</div>
+      <div class="macros">
+        <div class="macro" data-key="protein_g"><div class="m-head"><span>Protein</span><span class="m-val"></span></div><div class="bar"><div class="fill protein"></div></div></div>
+        <div class="macro" data-key="carbs_g"><div class="m-head"><span>Kohlenhydrate</span><span class="m-val"></span></div><div class="bar"><div class="fill carbs"></div></div></div>
+        <div class="macro" data-key="fat_g"><div class="m-head"><span>Fett</span><span class="m-val"></span></div><div class="bar"><div class="fill fat"></div></div></div>
+      </div>
+    </section>
+
+    <h2 class="list-title">Mahlzeiten</h2>
+    <ul id="entries" class="entries"></ul>
+    <p id="emptyHint" class="empty">Noch nichts eingetragen. Tippe unten auf „Mahlzeit erfassen“.</p>
+  </main>
+
+  <button id="addBtn" class="fab">＋ Mahlzeit erfassen</button>
+
+  <!-- Erfassen -->
+  <dialog id="addDialog" class="sheet">
+    <form method="dialog" id="addForm">
+      <div class="sheet-head">
+        <h3>Mahlzeit erfassen</h3>
+        <button type="button" class="link" data-close>Abbrechen</button>
+      </div>
+      <label class="photo-pick" id="photoPick">
+        <input type="file" accept="image/*" id="photoInput" hidden>
+        <img id="photoPreview" alt="" hidden>
+        <span id="photoHint">📷 Foto aufnehmen oder auswählen</span>
+      </label>
+      <button type="button" class="link small-link" id="removePhoto" hidden>Foto entfernen</button>
+      <textarea id="mealText" rows="3" maxlength="1000" placeholder="Optional: kurze Beschreibung, z. B. „große Portion, mit Olivenöl“ oder nur Text: „2 Semmeln mit Butter und Honig“"></textarea>
+      <p class="error" id="addError" hidden></p>
+      <button type="submit" class="primary" id="analyzeBtn">KI schätzen lassen</button>
+    </form>
+  </dialog>
+
+  <!-- Eintrag bearbeiten -->
+  <dialog id="editDialog" class="sheet">
+    <form method="dialog" id="editForm">
+      <div class="sheet-head">
+        <h3>Eintrag</h3>
+        <button type="button" class="link" data-close>Schließen</button>
+      </div>
+      <label class="field"><span>Name</span><input id="eTitle" type="text"></label>
+      <div class="grid4">
+        <label class="field"><span>kcal</span><input id="eKcal" type="number" inputmode="decimal" min="0"></label>
+        <label class="field"><span>Protein g</span><input id="eProtein" type="number" inputmode="decimal" min="0" step="0.1"></label>
+        <label class="field"><span>KH g</span><input id="eCarbs" type="number" inputmode="decimal" min="0" step="0.1"></label>
+        <label class="field"><span>Fett g</span><input id="eFat" type="number" inputmode="decimal" min="0" step="0.1"></label>
+      </div>
+      <div id="eItems" class="items"></div>
+      <p id="eNote" class="note"></p>
+      <button type="submit" class="primary">Speichern</button>
+      <button type="button" class="danger" id="deleteEntry">Löschen</button>
+    </form>
+  </dialog>
+
+  <!-- Einstellungen -->
+  <dialog id="settingsDialog" class="sheet">
+    <form method="dialog" id="settingsForm">
+      <div class="sheet-head">
+        <h3>Tagesziele</h3>
+        <button type="button" class="link" data-close>Abbrechen</button>
+      </div>
+      <div class="grid2">
+        <label class="field"><span>Kalorien (kcal)</span><input id="gKcal" type="number" inputmode="numeric" min="0" required></label>
+        <label class="field"><span>Protein (g)</span><input id="gProtein" type="number" inputmode="numeric" min="0" required></label>
+        <label class="field"><span>Kohlenhydrate (g)</span><input id="gCarbs" type="number" inputmode="numeric" min="0" required></label>
+        <label class="field"><span>Fett (g)</span><input id="gFat" type="number" inputmode="numeric" min="0" required></label>
+      </div>
+      <label class="field"><span>Zugangscode</span><input id="gKey" type="password" autocomplete="off" placeholder="Code vom Server"></label>
+      <button type="submit" class="primary">Speichern</button>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

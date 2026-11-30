@@ -1,0 +1,37 @@
+# Kcaltrack
+
+Einfacher Kalorien-Tracker fürs iPhone (Web-App, auf den Home-Bildschirm installierbar).
+
+- Tagesziele für kcal, Protein, Kohlenhydrate, Fett
+- Mahlzeit per Foto, Foto + Text oder nur Text erfassen
+- Claude (Opus 5.5) schätzt kcal und Makros und trägt sie automatisch ein
+- Einträge antippen zum Korrigieren oder Löschen, mit ‹ › durch frühere Tage blättern
+
+## Aufbau
+
+- `public/` – die App (HTML/CSS/JS, kein Build-Schritt). Daten liegen nur lokal am iPhone (localStorage).
+- `api/analyze.js` – Server-Funktion, die das Foto an Claude schickt. Der API-Key bleibt am Server.
+- `lib/analyze.js` – Prompt und Antwortformat für die Schätzung.
+
+## Online stellen (Vercel, kostenloser Hobby-Plan)
+
+1. Code in ein GitHub-Repo legen.
+2. Auf vercel.com mit GitHub anmelden → „Add New Project“ → Repo auswählen → Deploy.
+3. Unter Settings → Environment Variables eintragen:
+   - `ANTHROPIC_API_KEY` – API-Key von console.anthropic.com
+   - `APP_PASSWORD` – ein selbst gewählter Zugangscode (schützt den Key vor Fremden)
+4. Neu deployen. Die App läuft dann unter `https://<name>.vercel.app`.
+
+## Am iPhone installieren
+
+Adresse in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Beim ersten Start Ziele und den Zugangscode eintragen.
+
+## Lokal testen
+
+```
+npm install
+MOCK_AI=1 npm run dev            # ohne KI, mit Testwerten
+ANTHROPIC_API_KEY=... npm run dev  # mit echter KI
+```
+
+Optional: `CLAUDE_MODEL=claude-sonnet-5-5` für ein günstigeres Modell.

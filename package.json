@@ -1,0 +1,14 @@
+{
+  "name": "kcaltrack",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "zod": "^4.0.0"
+  },
+  "engines": { "node": ">=20" }
+}
