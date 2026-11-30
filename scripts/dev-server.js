@@ -1,12 +1,12 @@
 // Lokaler Entwicklungsserver: liefert public/ aus und leitet /api/analyze an die Funktion weiter.
-// Start: ANTHROPIC_API_KEY=... node server.js   (oder MOCK_AI=1 node server.js zum Testen ohne KI)
+// Start: ANTHROPIC_API_KEY=... node scripts/dev-server.js   (oder MOCK_AI=1 node scripts/dev-server.js zum Testen ohne KI)
 import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
-import handler from "./api/analyze.js";
+import handler from "../api/analyze.js";
 
 const PORT = process.env.PORT || 3000;
-const ROOT = path.join(import.meta.dirname, "public");
+const ROOT = path.join(import.meta.dirname, "..", "public");
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
   ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml",
