@@ -37,4 +37,4 @@ MOCK_AI=1 npm run dev            # ohne KI, mit Testwerten
 OPENAI_API_KEY=... npm run dev     # mit echter KI
 ```
 
-Optional: `OPENAI_MODEL` (Standard `gpt-5-mini`) bzw. `CLAUDE_MODEL` (Standard `claude-opus-5-5`) um ein anderes Modell zu wählen. Ist `OPENAI_API_KEY` gesetzt, wird OpenAI verwendet.
+Optional: `OPENAI_MODEL` (Standard `gpt-6.1-terra`) bzw. `CLAUDE_MODEL` (Standard `claude-opus-5-5`) um ein anderes Modell zu wählen. Ist `OPENAI_API_KEY` gesetzt, wird OpenAI verwendet.
