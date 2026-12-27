@@ -1,6 +1,6 @@
 // Service Worker: App-Dateien offline verfügbar machen (Netz zuerst, Cache als Rückfall).
-const CACHE = "kcaltrack-v1";
-const ASSETS = ["/", "/index.html", "/style.css", "/app.js", "/manifest.webmanifest", "/icon-180.png"];
+const CACHE = "kcaltrack-v2";
+const ASSETS = ["/", "/index.html", "/style.css", "/classic.css", "/app.js", "/manifest.webmanifest", "/icon-180.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));

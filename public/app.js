@@ -48,8 +48,14 @@ function render() {
   const ring = $("kcalRing");
   const C = 2 * Math.PI * 52;
   ring.style.strokeDasharray = C;
-  ring.style.strokeDashoffset = C * (1 - Math.min(sum.kcal / (g.kcal || 1), 1));
+  const progress = Math.min(sum.kcal / (g.kcal || 1), 1);
+  ring.style.strokeDashoffset = C * (1 - progress);
   ring.classList.toggle("over", left < 0);
+  // Glanzstreifen läuft mit (eigener Umfang, weil leicht kleinerer Radius).
+  const hl = $("kcalRingHl"), Ch = 2 * Math.PI * 50;
+  hl.style.strokeDasharray = Ch;
+  hl.style.strokeDashoffset = Ch * (1 - progress);
+  hl.style.visibility = progress > 0 ? "visible" : "hidden";
 
   for (const el of document.querySelectorAll(".macro")) {
     const k = el.dataset.key;
@@ -79,7 +85,58 @@ function render() {
     list.append(li);
   }
   $("emptyHint").hidden = day.length > 0;
+  renderStreak();
 }
+
+// ---------- Streak ----------
+// Ein Tag zählt, wenn mindestens eine Mahlzeit eingetragen ist.
+// Der Streak läuft weiter, solange heute noch nichts eingetragen ist (bis Mitternacht Zeit).
+function streakInfo() {
+  const days = new Set(entries.filter((e) => !e.pending).map((e) => e.date));
+  const today = todayKey();
+  const doneToday = days.has(today);
+  let current = 0;
+  for (let d = doneToday ? today : shiftDay(today, -1); days.has(d); d = shiftDay(d, -1)) current++;
+  let best = 0, run = 0, prev = null;
+  for (const d of [...days].sort()) {
+    run = prev && shiftDay(prev, 1) === d ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = d;
+  }
+  return { days, today, doneToday, current, best, total: days.size };
+}
+
+function renderStreak() {
+  const s = streakInfo();
+  $("streakCount").textContent = s.current;
+  $("streakBtn").classList.toggle("off", !s.doneToday);
+  $("streakBtn").setAttribute("aria-label", `Streak: ${s.current} Tage`);
+  if (!$("streakDialog").open) return;
+
+  $("sCurrent").textContent = s.current;
+  $("sSub").textContent = s.current === 1 ? "Tag in Folge" : "Tage in Folge";
+  $("sHero").classList.toggle("off", !s.doneToday);
+  $("sBest").textContent = s.best;
+  $("sTotal").textContent = s.total;
+  $("sHint").textContent = s.doneToday
+    ? "Heute erledigt! Komm morgen wieder, um deinen Streak zu verlängern."
+    : s.current > 0
+      ? "Trag heute noch eine Mahlzeit ein, sonst verlierst du deinen Streak."
+      : "Trag heute eine Mahlzeit ein, um einen neuen Streak zu starten.";
+
+  const week = $("sWeek");
+  week.innerHTML = "";
+  for (let i = 6; i >= 0; i--) {
+    const key = shiftDay(s.today, -i);
+    const [y, m, d] = key.split("-").map(Number);
+    const cell = document.createElement("div");
+    cell.className = (s.days.has(key) ? "done" : "") + (i === 0 ? " today" : "");
+    cell.textContent = new Date(y, m - 1, d).toLocaleDateString("de-AT", { weekday: "short" }).replace(".", "");
+    cell.append(Object.assign(document.createElement("div"), { className: "dot", textContent: "✓" }));
+    week.append(cell);
+  }
+}
+$("streakBtn").onclick = () => { $("streakDialog").showModal(); renderStreak(); };
 
 function toast(msg) {
   const t = $("toast");
@@ -169,6 +226,7 @@ $("addForm").onsubmit = async (ev) => {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || `Fehler ${res.status}`);
     if (!data.items?.length && !data.kcal) throw new Error(data.note || "Kein Essen erkannt.");
+    const before = streakInfo();
     Object.assign(pending, {
       pending: false,
       title: data.title || text || "Mahlzeit",
@@ -177,7 +235,16 @@ $("addForm").onsubmit = async (ev) => {
     });
     saveEntries();
     render();
-    toast(`${pending.title}: ${fmt(pending.kcal)} kcal eingetragen`);
+    const after = streakInfo();
+    if (after.current > before.current) {
+      // Erste Mahlzeit des Tages: Streak wächst.
+      $("streakBtn").classList.remove("bump");
+      void $("streakBtn").offsetWidth; // Animation neu starten
+      $("streakBtn").classList.add("bump");
+      toast(`${pending.title}: ${fmt(pending.kcal)} kcal · 🔥 ${after.current} ${after.current === 1 ? "Tag" : "Tage"} Streak!`);
+    } else {
+      toast(`${pending.title}: ${fmt(pending.kcal)} kcal eingetragen`);
+    }
   } catch (err) {
     entries = entries.filter((e) => e.id !== pending.id);
     render();
@@ -255,6 +322,7 @@ function openSettings() {
   $("gCarbs").value = g.carbs_g;
   $("gFat").value = g.fat_g;
   $("gKey").value = store.get("kt.key", "");
+  $("gTheme").value = store.get("kt.theme", "neu");
   $("settingsDialog").showModal();
 }
 $("openSettings").onclick = openSettings;
@@ -268,9 +336,18 @@ $("settingsForm").onsubmit = (ev) => {
   };
   store.set("kt.goals", goals);
   store.set("kt.key", $("gKey").value.trim());
+  store.set("kt.theme", $("gTheme").value);
+  applyTheme();
   $("settingsDialog").close();
   render();
 };
+
+// Design umschalten: "neu" = style.css, "classic" = classic.css (das alte Design).
+function applyTheme() {
+  const classic = store.get("kt.theme", "neu") === "classic";
+  $("themeCss").setAttribute("href", classic ? "/classic.css" : "/style.css");
+  document.querySelector('meta[name="theme-color"]').content = classic ? "#0f172a" : "#121212";
+}
 
 // ---------- Allgemein ----------
 for (const btn of document.querySelectorAll("[data-close]")) btn.onclick = () => btn.closest("dialog").close();
@@ -279,6 +356,7 @@ $("prevDay").onclick = () => { viewDate = shiftDay(viewDate, -1); render(); };
 $("nextDay").onclick = () => { if (viewDate < todayKey()) { viewDate = shiftDay(viewDate, 1); render(); } };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
 
+applyTheme();
 render();
 if (!goals) openSettings();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
